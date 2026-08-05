@@ -14,6 +14,13 @@ El sistema tiene como objetivo apoyar el bienestar integral de los estudiantes m
 - Generación de reportes.
 - Promover la atención preventiva.
 
+## Alcance (realista)
+
+- **MVP:** Chatbot de orientación con flujos guiados, autenticación básica de usuarios, CRUD de citas, registro diario de estado de ánimo y almacenamiento simple (Postgres).
+- **Seguridad y privacidad:** TLS, control de acceso por rol, políticas de retención y backups.
+- **Analítica y reportes:** Reportes exportables (CSV/PDF), visualizaciones de tendencias y alertas configurables por riesgo (deseable).
+- **Mejoras avanzadas:** Chatbot con NLP/ML, recomendaciones personalizadas, integraciones institucionales y teleconsulta.
+
 ## Funcionalidades
 
 - Chatbot de orientación
