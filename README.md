@@ -32,7 +32,9 @@ El sistema tiene como objetivo apoyar el bienestar integral de los estudiantes m
 
 - src/
 - docs/
-- tests/
+- tests/ (pendiente)
+
+Notas: Utilizaremos una metodologia modular el cual constara de el modulo de front y el modulo de back. ()
 
 ## Autores
 
