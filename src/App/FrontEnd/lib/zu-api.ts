@@ -1,0 +1,53 @@
+const API_BASE_URL = (process.env.NEXT_PUBLIC_ZU_API_URL ?? 'http://127.0.0.1:8000').replace(/\/$/, '')
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message)
+    this.name = 'ApiError'
+  }
+}
+
+export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers)
+  if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
+
+  let response: Response
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...init,
+      headers,
+      credentials: 'include',
+    })
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new ApiError(`Cannot reach the ZU API at ${new URL(API_BASE_URL).host}. Check that the backend is running.`, 0)
+    }
+    throw error
+  }
+
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as { detail?: string } | null
+    throw new ApiError(body?.detail ?? 'The request could not be completed.', response.status)
+  }
+
+  if (response.status === 204) return undefined as T
+  return (await response.json()) as T
+}
+
+export async function downloadApiFile(path: string, filename: string): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}${path}`, { credentials: 'include' })
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as { detail?: string } | null
+    throw new ApiError(body?.detail ?? 'The report could not be downloaded.', response.status)
+  }
+
+  const url = URL.createObjectURL(await response.blob())
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.click()
+  URL.revokeObjectURL(url)
+}

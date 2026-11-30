@@ -29,6 +29,14 @@ Thumbs.db
 .coverage
 htmlcov/
 
+# Environment and local database files
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite3
+*.db
+
 # Distribución
 dist/
 build/
