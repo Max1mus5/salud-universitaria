@@ -10,9 +10,10 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function apiRequest<T>(path: string, init: RequestInit = {}, accessToken?: string): Promise<T> {
   const headers = new Headers(init.headers)
   if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
+  if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`)
 
   let response: Response
   try {
@@ -37,8 +38,11 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
   return (await response.json()) as T
 }
 
-export async function downloadApiFile(path: string, filename: string): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}${path}`, { credentials: 'include' })
+export async function downloadApiFile(path: string, filename: string, accessToken?: string): Promise<void> {
+  const headers = new Headers()
+  if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`)
+  
+  const response = await fetch(`${API_BASE_URL}${path}`, { credentials: 'include', headers })
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as { detail?: string } | null
     throw new ApiError(body?.detail ?? 'The report could not be downloaded.', response.status)

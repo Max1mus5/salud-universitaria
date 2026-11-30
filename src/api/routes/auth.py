@@ -67,7 +67,9 @@ def logout(
 ) -> Response:
     principal.session.revoked_at = datetime.now(timezone.utc)
     db.commit()
-    response.delete_cookie(key="zu_session", path="/api/v1", httponly=True, samesite="lax")
+    settings = get_settings()
+    is_production = settings.app_env == "production"
+    response.delete_cookie(key="zu_session", path="/api/v1", httponly=True, samesite="none" if is_production else "lax", secure=is_production)
     response.status_code = status.HTTP_204_NO_CONTENT
     return response
 
@@ -78,12 +80,14 @@ def me(principal: AuthenticatedPrincipal = Depends(get_current_principal)) -> Pu
 
 
 def _set_session_cookie(response: Response, token: str, max_age: int) -> None:
+    settings = get_settings()
+    is_production = settings.app_env == "production"
     response.set_cookie(
         key="zu_session",
         value=token,
         max_age=max_age,
         path="/api/v1",
-        secure=get_settings().app_env == "production",
+        secure=is_production,
         httponly=True,
-        samesite="lax",
+        samesite="none" if is_production else "lax",
     )

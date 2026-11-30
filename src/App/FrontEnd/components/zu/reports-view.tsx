@@ -35,7 +35,7 @@ const PRESETS = [
 ] as const
 
 export function ReportsView() {
-  const { today } = useZu()
+  const { today, accessToken } = useZu()
   const yesterday = dayKey(addDays(new Date(`${today}T00:00:00`), -1))
   const rangeStart = (days: number) => dayKey(addDays(new Date(`${today}T00:00:00`), -days))
 
@@ -50,7 +50,7 @@ export function ReportsView() {
     setLoading(true)
     setError('')
     const params = new URLSearchParams({ from_date: from, to_date: to })
-    void apiRequest<MoodReport>(`/api/v1/reports/mood?${params}`)
+    void apiRequest<MoodReport>(`/api/v1/reports/mood?${params}`, {}, accessToken ?? undefined)
       .then((result) => {
         if (active) setReport(result)
       })
@@ -84,9 +84,10 @@ export function ReportsView() {
     setError('')
     const params = new URLSearchParams({ from_date: from, to_date: to })
     try {
-      await downloadApiFile(
+await downloadApiFile(
         `/api/v1/reports/mood.${format}?${params}`,
         `zu-mood-report_${from}_${to}.${format}`,
+        accessToken ?? undefined
       )
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'Unable to export report.')

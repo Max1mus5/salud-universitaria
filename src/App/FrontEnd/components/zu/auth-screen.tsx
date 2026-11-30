@@ -12,7 +12,7 @@ import { ZuLogo } from './zu-logo'
 import { useZu } from './zu-provider'
 
 type Mode = 'login' | 'register'
-type AuthResponse = { user: { full_name: string; email: string; role: 'student' | 'coordinator' } }
+type AuthResponse = { user: { full_name: string; email: string; role: 'student' | 'coordinator' }; access_token: string }
 
 function nameFromEmail(email: string) {
   const local = email.split('@')[0] || 'Student'
@@ -98,7 +98,7 @@ function LoginForm({ onRegister }: { onRegister: () => void }) {
         method: 'POST',
         body: JSON.stringify({ email: data.get('email'), password: data.get('password') }),
       })
-      login({ name: result.user.full_name, email: result.user.email, role: result.user.role })
+      login({ name: result.user.full_name, email: result.user.email, role: result.user.role }, result.access_token)
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'Unable to log in.')
     } finally {
@@ -142,16 +142,16 @@ function RegisterForm({ onLogin }: { onLogin: () => void }) {
     setRequestError('')
     setSubmitting(true)
     try {
-      const result = await apiRequest<AuthResponse>('/api/v1/auth/register', {
-        method: 'POST',
-        body: JSON.stringify({
-          full_name: data.get('name'),
-          email: data.get('email'),
-          password: data.get('password'),
-          consent_accepted: true,
-        }),
-      })
-      login({ name: result.user.full_name, email: result.user.email, role: result.user.role })
+const result = await apiRequest<AuthResponse>('/api/v1/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({
+            full_name: data.get('name'),
+            email: data.get('email'),
+            password: data.get('password'),
+            consent_accepted: true,
+          }),
+        })
+        login({ name: result.user.full_name, email: result.user.email, role: result.user.role }, result.access_token)
     } catch (error) {
       setRequestError(error instanceof Error ? error.message : 'Unable to create your account.')
     } finally {

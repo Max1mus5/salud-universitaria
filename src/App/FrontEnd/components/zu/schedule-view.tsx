@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label'
 import { apiRequest } from '@/lib/zu-api'
 import { addDays, dayKey, formatDay } from '@/lib/zu-data'
 import { PageHeader } from './page-header'
+import { useZu } from './zu-provider'
 
 type Professional = { id: string; display_name: string; active: boolean }
 type Slot = {
@@ -20,6 +21,7 @@ type Slot = {
 }
 
 export function ScheduleView() {
+  const { accessToken } = useZu()
   const today = dayKey(new Date())
   const through = dayKey(addDays(new Date(`${today}T00:00:00`), 30))
   const [professionals, setProfessionals] = useState<Professional[]>([])
@@ -37,8 +39,8 @@ export function ScheduleView() {
     let active = true
     const params = new URLSearchParams({ from_date: today, to_date: through })
     void Promise.all([
-      apiRequest<Professional[]>('/api/v1/appointments/professionals'),
-      apiRequest<Slot[]>(`/api/v1/appointments/slots?${params}`),
+      apiRequest<Professional[]>('/api/v1/appointments/professionals', {}, accessToken ?? undefined),
+      apiRequest<Slot[]>(`/api/v1/appointments/slots?${params}`, {}, accessToken ?? undefined),
     ])
       .then(([loadedProfessionals, loadedSlots]) => {
         if (!active) return
@@ -67,7 +69,7 @@ export function ScheduleView() {
       const created = await apiRequest<Professional>('/api/v1/appointments/professionals', {
         method: 'POST',
         body: JSON.stringify({ display_name: name }),
-      })
+      }, accessToken ?? undefined)
       setProfessionals((current) => [...current, created])
       setProfessionalId(created.id)
       setName('')
@@ -94,7 +96,7 @@ export function ScheduleView() {
           duration_minutes: 50,
           mode,
         }),
-      })
+      }, accessToken ?? undefined)
       setSlots((current) => [...current, created].sort((a, b) => `${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`)))
       setStartsAt('')
       setStatus('Availability added.')

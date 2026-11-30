@@ -35,4 +35,5 @@ class PublicUser(BaseModel):
 
 class AuthResponse(BaseModel):
     expires_in: int
+    access_token: str
     user: PublicUser

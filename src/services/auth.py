@@ -53,6 +53,7 @@ def register_student(db: Session, request: StudentRegistrationRequest) -> tuple[
 
     return AuthResponse(
         expires_in=get_settings().jwt_access_token_minutes * 60,
+        access_token=token,
         user=user,
     ), token
 
@@ -83,5 +84,6 @@ def login(db: Session, request: LoginRequest) -> tuple[AuthResponse, str]:
 
     return AuthResponse(
         expires_in=get_settings().jwt_access_token_minutes * 60,
+        access_token=token,
         user=user,
     ), token

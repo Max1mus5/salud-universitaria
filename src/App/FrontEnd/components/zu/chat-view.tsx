@@ -8,6 +8,7 @@ import { ApiError, apiRequest } from '@/lib/zu-api'
 import { FAQS } from '@/lib/zu-data'
 import { cn } from '@/lib/utils'
 import { PageHeader } from './page-header'
+import { useZu } from './zu-provider'
 
 type NewMessage =
   | { from: 'bot' | 'user'; kind: 'text'; text: string }
@@ -26,6 +27,7 @@ const GREETING: Message = {
 }
 
 export function ChatView() {
+  const { accessToken } = useZu()
   const [messages, setMessages] = useState<Message[]>([GREETING])
   const [showMenu, setShowMenu] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -52,7 +54,7 @@ export function ChatView() {
       const reply = await apiRequest<ChatReply>('/api/v1/chatbot/message', {
         method: 'POST',
         body: JSON.stringify({ message, history: history.slice(-8) }),
-      })
+      }, accessToken ?? undefined)
       push({ from: 'bot', kind: 'text', text: reply.response })
       setHistory((current) =>
         [
@@ -98,7 +100,7 @@ export function ChatView() {
     setShowMenu(false)
     setBusy(true)
     try {
-      const response = await apiRequest<UrgentHelp>('/api/v1/chatbot/urgent-help')
+      const response = await apiRequest<UrgentHelp>('/api/v1/chatbot/urgent-help', {}, accessToken ?? undefined)
       push({ from: 'bot', kind: 'urgent', text: response.message, contacts: response.contacts })
     } catch {
       push({
