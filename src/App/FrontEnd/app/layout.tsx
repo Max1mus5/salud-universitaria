@@ -11,21 +11,8 @@ export const metadata: Metadata = {
     'ZU is a calm, private space for university students to find support, book counseling appointments, and track their mood.',
   generator: 'v0.app',
   icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
-    apple: '/apple-icon.png',
+    icon: '/Icon-zu.png',
+    apple: '/Icon-zu.png',
   },
 }
 
