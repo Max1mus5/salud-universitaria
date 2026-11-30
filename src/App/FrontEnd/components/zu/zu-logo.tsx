@@ -7,7 +7,7 @@ export function ZuLogo({ className, showTagline = false }: { className?: string;
         src="/Icon-zu.png"
         alt="ZU"
         aria-hidden="true"
-        className="size-10 rounded-2xl object-contain"
+        className="size-14 rounded-2xl object-contain"
       />
       {showTagline && (
         <span className="flex flex-col leading-tight">
