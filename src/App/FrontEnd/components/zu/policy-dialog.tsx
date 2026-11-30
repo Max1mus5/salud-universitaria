@@ -22,8 +22,8 @@ export function PolicyDialog({ open, onOpenChange, onAccept }: PolicyDialogProps
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85dvh] gap-0 overflow-hidden p-0 sm:max-w-lg">
         <DialogHeader className="border-b p-6">
-          <DialogTitle className="text-xl">Data Processing Policy</DialogTitle>
-          <DialogDescription>Draft for institutional review. Do not submit sensitive personal or health information.</DialogDescription>
+          <DialogTitle className="text-xl">Política de Tratamiento de Datos</DialogTitle>
+          <DialogDescription>Borrador para revisión institucional. No envíes información personal o de salud sensible.</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-5 overflow-y-auto p-6">
           {POLICY_SECTIONS.map((section) => (
@@ -35,7 +35,7 @@ export function PolicyDialog({ open, onOpenChange, onAccept }: PolicyDialogProps
         </div>
         <DialogFooter className="m-0 border-t p-4">
           <Button variant="outline" className="h-11 px-5" onClick={() => onOpenChange(false)}>
-            Close
+            Cerrar
           </Button>
           <Button
             className="h-11 px-5"
@@ -44,7 +44,7 @@ export function PolicyDialog({ open, onOpenChange, onAccept }: PolicyDialogProps
               onOpenChange(false)
             }}
           >
-            I accept
+            Acepto
           </Button>
         </DialogFooter>
       </DialogContent>

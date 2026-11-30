@@ -12,7 +12,7 @@ import { PageHeader } from './page-header'
 import { useZu } from './zu-provider'
 
 const chartConfig = {
-  mood: { label: 'Mood', color: 'var(--chart-1)' },
+  mood: { label: 'Ánimo', color: 'var(--chart-1)' },
 } satisfies ChartConfig
 
 export function MoodView() {
@@ -31,16 +31,16 @@ export function MoodView() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Mood" description="A quick daily check-in, just for you." />
+      <PageHeader title="Ánimo" description="Un registro diario rápido, solo para ti." />
 
       {todayEntry ? <LoggedToday mood={todayEntry.mood} note={todayEntry.note} /> : <MoodForm />}
 
       <section aria-labelledby="mood-trend" className="flex flex-col gap-4 rounded-3xl border bg-card p-5 shadow-sm sm:p-6">
         <div className="flex flex-col gap-1">
           <h2 id="mood-trend" className="text-lg font-semibold">
-            Your recent trend
+            Tu tendencia reciente
           </h2>
-          <p className="text-sm text-muted-foreground">Last {chartData.length} entries · 1 = very low, 5 = great</p>
+          <p className="text-sm text-muted-foreground">Últimas {chartData.length} entradas · 1 = muy bajo, 5 = genial</p>
         </div>
         <ChartContainer config={chartConfig} className="aspect-auto h-48 w-full">
           <LineChart data={chartData} margin={{ left: -24, right: 8, top: 8 }}>
@@ -55,7 +55,7 @@ export function MoodView() {
 
       <section aria-labelledby="mood-history" className="flex flex-col gap-3">
         <h2 id="mood-history" className="text-lg font-semibold">
-          History
+          Historial
         </h2>
         {history.length ? <ul className="flex flex-col gap-2">
           {history.map((entry) => {
@@ -67,7 +67,7 @@ export function MoodView() {
                 </span>
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <p className="font-medium">
-                    {entry.date === today ? 'Today' : formatDay(entry.date)}
+                    {entry.date === today ? 'Hoy' : formatDay(entry.date)}
                     <span className="font-normal text-muted-foreground"> · {mood.label}</span>
                   </p>
                   {entry.note ? <p className="text-sm text-muted-foreground text-pretty">{entry.note}</p> : null}
@@ -75,7 +75,7 @@ export function MoodView() {
               </li>
             )
           })}
-        </ul> : <p className="rounded-2xl border border-dashed p-5 text-sm text-muted-foreground">No mood entries yet.</p>}
+        </ul> : <p className="rounded-2xl border border-dashed p-5 text-sm text-muted-foreground">No hay registros de ánimo aún.</p>}
       </section>
     </div>
   )
@@ -84,15 +84,15 @@ export function MoodView() {
 function LoggedToday({ mood, note }: { mood: number; note?: string }) {
   const option = getMood(mood)
   return (
-    <section aria-label="Today's check-in" className="flex items-center gap-4 rounded-3xl bg-secondary p-6 text-secondary-foreground">
+    <section aria-label="Registro de hoy" className="flex items-center gap-4 rounded-3xl bg-secondary p-6 text-secondary-foreground">
       <span className="text-4xl leading-none" role="img" aria-label={option.label}>
         {option.emoji}
       </span>
       <div className="flex flex-col gap-1">
-        <p className="font-semibold">You’ve already checked in today — thank you!</p>
+        <p className="font-semibold">Ya hiciste tu registro hoy — ¡gracias!</p>
         <p className="text-sm text-pretty">
-          You felt <strong className="font-medium">{option.label.toLowerCase()}</strong>
-          {note ? ` and noted: “${note}”` : ''}. Come back tomorrow for your next check-in.
+          Te sentiste <strong className="font-medium">{option.label.toLowerCase()}</strong>
+          {note ? ` y anotaste: “${note}”` : ''}. Vuelve mañana para tu próximo registro.
         </p>
       </div>
     </section>
@@ -116,7 +116,7 @@ function MoodForm() {
         try {
           await logMood({ mood, note: note.trim() || undefined })
         } catch (requestError) {
-          setError(requestError instanceof Error ? requestError.message : 'Unable to save mood entry.')
+          setError(requestError instanceof Error ? requestError.message : 'No se pudo guardar el registro de ánimo.')
         } finally {
           setSubmitting(false)
         }
@@ -124,8 +124,8 @@ function MoodForm() {
       className="flex flex-col gap-6 rounded-3xl border bg-card p-5 shadow-sm sm:p-6"
     >
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-4 text-lg font-semibold">How are you feeling today?</legend>
-        <div role="radiogroup" aria-label="Today's mood" className="grid grid-cols-5 gap-2">
+        <legend className="mb-4 text-lg font-semibold">¿Cómo te sientes hoy?</legend>
+        <div role="radiogroup" aria-label="Ánimo de hoy" className="grid grid-cols-5 gap-2">
           {MOODS.map((option) => {
             const selected = mood === option.value
             return (
@@ -153,21 +153,21 @@ function MoodForm() {
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="mood-note">
-          Note <span className="font-normal text-muted-foreground">(optional)</span>
+          Nota <span className="font-normal text-muted-foreground">(opcional)</span>
         </Label>
         <Textarea
           id="mood-note"
           value={note}
           maxLength={280}
           onChange={(event) => setNote(event.target.value)}
-          placeholder="Anything you’d like to remember about today?"
+          placeholder="¿Algo que quieras recordar sobre hoy?"
           className="min-h-24 rounded-xl px-4 py-3 text-base"
         />
         <p className="text-right text-xs text-muted-foreground">{note.length}/280</p>
       </div>
 
       <Button type="submit" disabled={mood === null} className="h-12 rounded-xl text-base">
-        {submitting ? 'Saving…' : 'Save today’s mood'}
+        {submitting ? 'Guardando…' : 'Guardar ánimo de hoy'}
       </Button>
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
     </form>

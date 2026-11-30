@@ -64,13 +64,13 @@ def add_slot(
         return create_slot(db, principal.user.id, request)
     except AppointmentNotFoundError as error:
         db.rollback()
-        raise HTTPException(status_code=404, detail="Active professional not found") from error
+        raise HTTPException(status_code=404, detail="Profesional activo no encontrado") from error
     except AppointmentUnavailableError as error:
         db.rollback()
-        raise HTTPException(status_code=422, detail="Slot must be in the future") from error
+        raise HTTPException(status_code=422, detail="El horario debe ser en el futuro") from error
     except IntegrityError as error:
         db.rollback()
-        raise HTTPException(status_code=409, detail="Professional already has a slot at this time") from error
+        raise HTTPException(status_code=409, detail="El profesional ya tiene un horario en ese momento") from error
 
 
 @router.get("/slots", response_model=list[AppointmentSlotResponse])
@@ -81,9 +81,9 @@ def available_slots(
     db: Session = Depends(get_db),
 ) -> list[AppointmentSlotResponse]:
     if _principal.user.role not in {"student", "coordinator"}:
-        raise HTTPException(status_code=403, detail="Appointment access required")
+        raise HTTPException(status_code=403, detail="Se requiere acceso a citas")
     if from_date is not None and to_date is not None and from_date > to_date:
-        raise HTTPException(status_code=422, detail="from_date must not exceed to_date")
+        raise HTTPException(status_code=422, detail="from_date no puede ser posterior a to_date")
     return get_slots(db, from_date, to_date)
 
 
@@ -122,13 +122,13 @@ def create_appointment(
         return book_appointment(db, principal.user.id, request.slot_id)
     except AppointmentNotFoundError as error:
         db.rollback()
-        raise HTTPException(status_code=404, detail="Appointment slot not found") from error
+        raise HTTPException(status_code=404, detail="Horario de cita no encontrado") from error
     except AppointmentUnavailableError as error:
         db.rollback()
-        raise HTTPException(status_code=409, detail="Appointment slot is no longer available") from error
+        raise HTTPException(status_code=409, detail="El horario de cita ya no está disponible") from error
     except IntegrityError as error:
         db.rollback()
-        raise HTTPException(status_code=409, detail="Appointment slot is no longer available") from error
+        raise HTTPException(status_code=409, detail="El horario de cita ya no está disponible") from error
 
 
 @router.patch("/mine/{appointment_id}", response_model=AppointmentResponse)
@@ -142,16 +142,16 @@ def update_appointment(
         return reschedule_appointment(db, principal.user.id, appointment_id, request.slot_id)
     except AppointmentNotFoundError as error:
         db.rollback()
-        raise HTTPException(status_code=404, detail="Appointment not found") from error
+        raise HTTPException(status_code=404, detail="Cita no encontrada") from error
     except AppointmentAlreadyCancelledError as error:
         db.rollback()
-        raise HTTPException(status_code=409, detail="Appointment is already cancelled") from error
+        raise HTTPException(status_code=409, detail="La cita ya está cancelada") from error
     except AppointmentUnavailableError as error:
         db.rollback()
-        raise HTTPException(status_code=409, detail="Appointment slot is no longer available") from error
+        raise HTTPException(status_code=409, detail="El horario de cita ya no está disponible") from error
     except IntegrityError as error:
         db.rollback()
-        raise HTTPException(status_code=409, detail="Appointment slot is no longer available") from error
+        raise HTTPException(status_code=409, detail="El horario de cita ya no está disponible") from error
 
 
 @router.delete("/mine/{appointment_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -164,8 +164,8 @@ def delete_appointment(
         cancel_appointment(db, principal.user.id, appointment_id)
     except AppointmentNotFoundError as error:
         db.rollback()
-        raise HTTPException(status_code=404, detail="Appointment not found") from error
+        raise HTTPException(status_code=404, detail="Cita no encontrada") from error
     except AppointmentAlreadyCancelledError as error:
         db.rollback()
-        raise HTTPException(status_code=409, detail="Appointment is already cancelled") from error
+        raise HTTPException(status_code=409, detail="La cita ya está cancelada") from error
     return Response(status_code=status.HTTP_204_NO_CONTENT)

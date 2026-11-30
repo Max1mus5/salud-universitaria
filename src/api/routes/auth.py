@@ -32,12 +32,12 @@ def register(
         _set_session_cookie(response, token, result.expires_in)
         return result
     except DuplicateEmailError as error:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="An account with this email already exists") from error
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Ya existe una cuenta con este email") from error
     except AuthenticationConfigurationError as error:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Authentication is not configured") from error
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Autenticación no configurada") from error
     except IntegrityError as error:
         db.rollback()
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="An account with this email already exists") from error
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Ya existe una cuenta con este email") from error
 
 
 @router.post("/login", response_model=AuthResponse)
@@ -52,11 +52,11 @@ def login(
         _set_session_cookie(response, token, result.expires_in)
         return result
     except InvalidCredentialsError as error:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password") from error
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Email o contraseña inválidos") from error
     except ConsentRequiredError as error:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Active data-processing consent is required") from error
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Se requiere consentimiento activo de tratamiento de datos") from error
     except AuthenticationConfigurationError as error:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Authentication is not configured") from error
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Autenticación no configurada") from error
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)

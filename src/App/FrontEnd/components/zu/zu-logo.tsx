@@ -12,7 +12,7 @@ export function ZuLogo({ className, showTagline = false }: { className?: string;
       {showTagline && (
         <span className="flex flex-col leading-tight">
           <span className="text-lg font-semibold tracking-tight">ZU</span>
-          <span className="text-xs text-muted-foreground">Student wellbeing</span>
+          <span className="text-xs text-muted-foreground">Bienestar estudiantil</span>
         </span>
       )}
     </div>

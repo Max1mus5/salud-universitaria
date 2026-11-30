@@ -23,7 +23,7 @@ const GREETING: Message = {
   id: 0,
   from: 'bot',
   kind: 'text',
-  text: 'Hi, I’m the ZU assistant. Choose a question below and I’ll do my best to help.',
+  text: 'Hola, soy el asistente de ZU. Elige una pregunta abajo y haré lo posible por ayudarte.',
 }
 
 export function ChatView() {
@@ -96,7 +96,7 @@ export function ChatView() {
 
   async function askUrgent() {
     if (busy) return
-    push({ from: 'user', kind: 'text', text: 'I need urgent help' })
+    push({ from: 'user', kind: 'text', text: 'Necesito ayuda urgente' })
     setShowMenu(false)
     setBusy(true)
     try {
@@ -106,7 +106,7 @@ export function ChatView() {
       push({
         from: 'bot',
         kind: 'text',
-        text: 'If you are in immediate danger, contact local emergency services. Verified university contacts are not available right now.',
+        text: 'Si estás en peligro inmediato, contacta a los servicios de emergencia locales. Los contactos verificados de la universidad no están disponibles en este momento.',
       })
     } finally {
       setBusy(false)
@@ -114,26 +114,26 @@ export function ChatView() {
   }
 
   function backToMenu() {
-    push({ from: 'bot', kind: 'text', text: 'What else can I help you with?' })
+    push({ from: 'bot', kind: 'text', text: '¿En qué más puedo ayudarte?' })
     setShowMenu(true)
   }
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Chat" description="Quick answers about ZU support services." />
+      <PageHeader title="Chat" description="Respuestas rápidas sobre los servicios de apoyo de ZU." />
 
       <Button
         onClick={askUrgent}
         disabled={busy}
         className="h-14 justify-start gap-3 rounded-2xl bg-urgent px-5 text-base text-urgent-foreground hover:bg-urgent/90"
       >
-        <LifeBuoy className="size-5" aria-hidden="true" />I need urgent help
+        <LifeBuoy className="size-5" aria-hidden="true" />Necesito ayuda urgente
       </Button>
 
-      <section aria-label="Conversation" className="flex flex-col overflow-hidden rounded-3xl border bg-card shadow-sm">
+      <section aria-label="Conversación" className="flex flex-col overflow-hidden rounded-3xl border bg-card shadow-sm">
         <div className="flex items-start gap-2 border-b bg-secondary/60 px-5 py-3 text-sm text-secondary-foreground">
           <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <p>This chatbot does not replace professional care.</p>
+          <p>Este chatbot no sustituye la atención profesional.</p>
         </div>
 
         <div className="flex max-h-[55dvh] min-h-72 flex-col gap-3 overflow-y-auto p-5" aria-live="polite">
@@ -147,7 +147,7 @@ export function ChatView() {
         <div className="border-t bg-muted/40 p-4">
           <div className="flex flex-col gap-3">
             {showMenu ? <div className="flex flex-col gap-2">
-              <p className="px-1 text-sm font-medium text-muted-foreground">Frequently asked</p>
+              <p className="px-1 text-sm font-medium text-muted-foreground">Preguntas frecuentes</p>
               <div className="grid gap-2 sm:grid-cols-2">
                 {FAQS.map((faq) => (
                   <Button
@@ -168,18 +168,18 @@ export function ChatView() {
                   value={draft}
                   onChange={(event) => setDraft(event.target.value)}
                   maxLength={1000}
-                  aria-label="Message to ZU"
-                  placeholder="Ask a general wellbeing question…"
+                  aria-label="Mensaje para ZU"
+                  placeholder="Haz una pregunta general sobre bienestar…"
                   className="h-12 min-w-0 rounded-xl px-4 text-base"
                 />
-                <Button type="submit" disabled={!draft.trim()} className="size-12 shrink-0 rounded-xl px-0" aria-label="Send message">
+                <Button type="submit" disabled={!draft.trim()} className="size-12 shrink-0 rounded-xl px-0" aria-label="Enviar mensaje">
                   <Send className="size-4" aria-hidden="true" />
                 </Button>
               </form>
             )}
             {!showMenu ? <Button variant="secondary" onClick={backToMenu} disabled={busy} className="h-12 w-full gap-2 rounded-xl text-base sm:w-auto sm:px-6">
               <ArrowLeft className="size-4" aria-hidden="true" />
-              Back to questions
+              Volver a preguntas
             </Button> : null}
           </div>
         </div>
@@ -192,7 +192,7 @@ function ChatBubble({ message }: { message: Message }) {
   if (message.kind === 'urgent') {
     return (
       <div className="max-w-[90%] rounded-2xl rounded-tl-md border border-urgent/30 bg-urgent-soft p-4">
-        <p className="font-medium">You don’t have to go through this alone.</p>
+        <p className="font-medium">No tienes que pasar por esto solo.</p>
         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{message.text}</p>
         {message.contacts.length ? <ul className="mt-3 flex flex-col gap-2">
           {message.contacts.map((contact) => (
@@ -203,11 +203,11 @@ function ChatBubble({ message }: { message: Message }) {
                   <span className="text-sm font-medium">{contact.name}</span>
                   <span className="text-xs text-muted-foreground">{contact.detail}</span>
                 </span>
-                {contact.tel ? <a href={`tel:${contact.tel}`} className="ml-auto text-sm font-medium text-urgent">Call</a> : null}
+                {contact.tel ? <a href={`tel:${contact.tel}`} className="ml-auto text-sm font-medium text-urgent">Llamar</a> : null}
               </div>
             </li>
           ))}
-        </ul> : <p className="mt-3 text-sm text-muted-foreground">Verified university contacts have not been configured yet.</p>}
+        </ul> : <p className="mt-3 text-sm text-muted-foreground">Los contactos verificados de la universidad no se han configurado aún.</p>}
       </div>
     )
   }
@@ -226,7 +226,7 @@ function ChatBubble({ message }: { message: Message }) {
           isUser ? 'rounded-tr-md bg-primary text-primary-foreground' : 'rounded-tl-md bg-muted text-foreground',
         )}
       >
-        <span className="sr-only">{isUser ? 'You: ' : 'ZU assistant: '}</span>
+        <span className="sr-only">{isUser ? 'Tú: ' : 'Asistente ZU: '}</span>
         {message.text}
       </p>
     </div>

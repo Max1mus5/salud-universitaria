@@ -15,11 +15,11 @@ router = APIRouter(prefix="/api/v1/reports", tags=["reports"])
 
 def _validate_range(from_date: date, to_date: date) -> None:
     if from_date > to_date:
-        raise HTTPException(status_code=422, detail="from_date must not exceed to_date")
+        raise HTTPException(status_code=422, detail="from_date no puede ser posterior a to_date")
     if (to_date - from_date).days > 366:
-        raise HTTPException(status_code=422, detail="Report range cannot exceed 366 days")
+        raise HTTPException(status_code=422, detail="El rango del reporte no puede exceder 366 días")
     if to_date >= date.today():
-        raise HTTPException(status_code=422, detail="Reports can include completed days only")
+        raise HTTPException(status_code=422, detail="Los reportes solo pueden incluir días completados")
 
 
 def _report(

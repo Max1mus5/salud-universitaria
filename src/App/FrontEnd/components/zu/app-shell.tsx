@@ -15,20 +15,20 @@ import { AllAppointmentsView } from './students-view'
 import { ZuLogo } from './zu-logo'
 import { useZu } from './zu-provider'
 
-type TabId = 'chat' | 'appointments' | 'mood' | 'reports' | 'schedule'
+type TabId = 'chat' | 'appointments' | 'mood' | 'reports' | 'schedule' | 'students' | 'allAppointments'
 type Tab = { id: TabId; label: string; icon: LucideIcon }
 
 const TABS_BY_ROLE: Record<Role, Tab[]> = {
   student: [
     { id: 'chat', label: 'Chat', icon: MessageCircle },
-    { id: 'appointments', label: 'Appointments', icon: CalendarDays },
-    { id: 'mood', label: 'Mood', icon: Smile },
+    { id: 'appointments', label: 'Citas', icon: CalendarDays },
+    { id: 'mood', label: 'Ánimo', icon: Smile },
   ],
   coordinator: [
-    { id: 'schedule', label: 'Schedule', icon: CalendarPlus },
-    { id: 'reports', label: 'Reports', icon: BarChart3 },
-    { id: 'students', label: 'Students', icon: Users },
-    { id: 'allAppointments', label: 'All Appointments', icon: Stethoscope },
+    { id: 'schedule', label: 'Horarios', icon: CalendarPlus },
+    { id: 'reports', label: 'Reportes', icon: BarChart3 },
+    { id: 'students', label: 'Estudiantes', icon: Users },
+    { id: 'allAppointments', label: 'Todas las citas', icon: Stethoscope },
   ],
 }
 
@@ -42,7 +42,7 @@ export function AppShell({ role }: { role: Role }) {
     <div className="min-h-dvh md:flex">
       <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col gap-8 border-r bg-sidebar p-6 md:flex print:hidden">
         <ZuLogo showTagline />
-        <nav aria-label="Main" className="flex flex-col gap-1">
+        <nav aria-label="Principal" className="flex flex-col gap-1">
           {tabs.map((tab) => (
             <NavButton key={tab.id} tab={tab} active={current === tab.id} onClick={() => setActive(tab.id)} variant="sidebar" />
           ))}
@@ -57,16 +57,16 @@ export function AppShell({ role }: { role: Role }) {
           <ZuLogo />
           <div className="flex min-w-0 items-center gap-2">
             <span className="max-w-32 truncate text-sm text-muted-foreground">
-              {role === 'coordinator' ? 'Coordinator' : user?.name}
+              {role === 'coordinator' ? 'Coordinador' : user?.name}
             </span>
             <Button
               variant="outline"
               className="h-10 gap-2 rounded-xl px-3"
               onClick={logout}
-              aria-label="Log out and switch account"
+              aria-label="Cerrar sesión y cambiar de cuenta"
             >
               <LogOut className="size-4" aria-hidden="true" />
-              <span>Log out</span>
+              <span>Cerrar sesión</span>
             </Button>
           </div>
         </header>
@@ -83,7 +83,7 @@ export function AppShell({ role }: { role: Role }) {
       </div>
 
       <nav
-        aria-label="Main"
+        aria-label="Principal"
         className="fixed inset-x-0 bottom-0 z-10 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden print:hidden"
       >
         <div className="mx-auto flex max-w-md">
@@ -125,12 +125,12 @@ function AccountPanel() {
   return (
     <div className="flex flex-col gap-3 rounded-2xl border bg-background p-4">
       <div className="flex flex-col">
-        <p className="font-medium">{user.role === 'coordinator' ? 'Coordinator' : user.name}</p>
-        <p className="text-sm text-muted-foreground capitalize">{user.role} view</p>
+        <p className="font-medium">{user.role === 'coordinator' ? 'Coordinador' : user.name}</p>
+        <p className="text-sm text-muted-foreground capitalize">{user.role} vista</p>
       </div>
       <Button variant="ghost" className="h-11 justify-start gap-2 rounded-xl" onClick={logout}>
         <LogOut className="size-4" aria-hidden="true" />
-        Log out
+        Cerrar sesión
       </Button>
     </div>
   )

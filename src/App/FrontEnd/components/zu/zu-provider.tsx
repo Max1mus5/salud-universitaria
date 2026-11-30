@@ -166,14 +166,14 @@ export function ZuProvider({ children }: { children: ReactNode }) {
       },
       cancelBooking: async (slotId) => {
         const appointment = appointments.find((item) => item.slot_id === slotId)
-        if (!appointment) throw new Error('Appointment not found.')
+        if (!appointment) throw new Error('Cita no encontrada.')
         await apiRequest<void>(`/api/v1/appointments/mine/${appointment.id}`, { method: 'DELETE' }, accessToken ?? undefined)
         setAppointments((current) => current.filter((item) => item.id !== appointment.id))
         setSlots((current) => current.map((slot) => slot.id === slotId ? { ...slot, takenByOthers: false } : slot))
       },
       moveBooking: async (fromSlotId, toSlotId) => {
         const appointment = appointments.find((item) => item.slot_id === fromSlotId)
-        if (!appointment) throw new Error('Appointment not found.')
+        if (!appointment) throw new Error('Cita no encontrada.')
         const updated = await apiRequest<ApiAppointment>(`/api/v1/appointments/mine/${appointment.id}`, {
           method: 'PATCH',
           body: JSON.stringify({ slot_id: toSlotId }),

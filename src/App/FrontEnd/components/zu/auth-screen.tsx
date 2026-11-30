@@ -15,7 +15,7 @@ type Mode = 'login' | 'register'
 type AuthResponse = { user: { full_name: string; email: string; role: 'student' | 'coordinator' }; access_token: string }
 
 function nameFromEmail(email: string) {
-  const local = email.split('@')[0] || 'Student'
+  const local = email.split('@')[0] || 'Estudiante'
   return local.charAt(0).toUpperCase() + local.slice(1)
 }
 
@@ -29,14 +29,14 @@ export function AuthScreen() {
           <ZuLogo />
           <div className="flex flex-col gap-1">
             <h1 className="text-2xl font-semibold tracking-tight text-balance">
-              {mode === 'login' ? 'Welcome back' : 'Create your account'}
+              {mode === 'login' ? 'Bienvenido de nuevo' : 'Crea tu cuenta'}
             </h1>
-            <p className="text-muted-foreground text-pretty">A calm, private space for your wellbeing.</p>
+            <p className="text-muted-foreground text-pretty">Un espacio tranquilo y privado para tu bienestar.</p>
           </div>
         </div>
 
         <div className="rounded-3xl border bg-card p-6 shadow-sm sm:p-8">
-          <div role="tablist" aria-label="Account" className="mb-6 grid grid-cols-2 gap-1 rounded-2xl bg-muted p-1">
+          <div role="tablist" aria-label="Cuenta" className="mb-6 grid grid-cols-2 gap-1 rounded-2xl bg-muted p-1">
             {(['login', 'register'] as const).map((tab) => (
               <button
                 key={tab}
@@ -51,7 +51,7 @@ export function AuthScreen() {
                   mode === tab ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
                 )}
               >
-                {tab === 'login' ? 'Log in' : 'Register'}
+                {tab === 'login' ? 'Iniciar sesión' : 'Registrarse'}
               </button>
             ))}
           </div>
@@ -64,7 +64,7 @@ export function AuthScreen() {
           </div>
         </div>
 
-        <p className="text-center text-sm text-muted-foreground">Your account is protected by ZU authentication.</p>
+        <p className="text-center text-sm text-muted-foreground">Tu cuenta está protegida por la autenticación de ZU.</p>
       </div>
     </main>
   )
@@ -100,7 +100,7 @@ function LoginForm({ onRegister }: { onRegister: () => void }) {
       })
       login({ name: result.user.full_name, email: result.user.email, role: result.user.role }, result.access_token)
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Unable to log in.')
+      setError(requestError instanceof Error ? requestError.message : 'No se pudo iniciar sesión.')
     } finally {
       setSubmitting(false)
     }
@@ -109,15 +109,15 @@ function LoginForm({ onRegister }: { onRegister: () => void }) {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       <Field id="login-email" name="email" label="Email" type="email" autoComplete="email" required />
-      <Field id="login-password" name="password" label="Password" type="password" autoComplete="current-password" required />
+      <Field id="login-password" name="password" label="Contraseña" type="password" autoComplete="current-password" required />
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
       <Button type="submit" disabled={submitting} className="mt-2 h-12 rounded-xl text-base">
-        {submitting ? 'Logging in…' : 'Log in'}
+        {submitting ? 'Iniciando sesión…' : 'Iniciar sesión'}
       </Button>
       <p className="text-center text-sm text-muted-foreground">
-        New to ZU?{' '}
+        ¿Nuevo en ZU?{' '}
         <button type="button" onClick={onRegister} className="font-medium text-primary underline underline-offset-4">
-          Create a student account
+          Crear una cuenta de estudiante
         </button>
       </p>
     </form>
@@ -142,18 +142,18 @@ function RegisterForm({ onLogin }: { onLogin: () => void }) {
     setRequestError('')
     setSubmitting(true)
     try {
-const result = await apiRequest<AuthResponse>('/api/v1/auth/register', {
-          method: 'POST',
-          body: JSON.stringify({
-            full_name: data.get('name'),
-            email: data.get('email'),
-            password: data.get('password'),
-            consent_accepted: true,
-          }),
-        })
-        login({ name: result.user.full_name, email: result.user.email, role: result.user.role }, result.access_token)
+      const result = await apiRequest<AuthResponse>('/api/v1/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({
+          full_name: data.get('name'),
+          email: data.get('email'),
+          password: data.get('password'),
+          consent_accepted: true,
+        }),
+      })
+      login({ name: result.user.full_name, email: result.user.email, role: result.user.role }, result.access_token)
     } catch (error) {
-      setRequestError(error instanceof Error ? error.message : 'Unable to create your account.')
+      setRequestError(error instanceof Error ? error.message : 'No se pudo crear tu cuenta.')
     } finally {
       setSubmitting(false)
     }
@@ -161,11 +161,11 @@ const result = await apiRequest<AuthResponse>('/api/v1/auth/register', {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate={false}>
-      <Field id="register-name" name="name" label="Full name" autoComplete="name" required />
+      <Field id="register-name" name="name" label="Nombre completo" autoComplete="name" required />
       <Field id="register-email" name="email" label="Email" type="email" autoComplete="email" required />
-      <Field id="register-password" name="password" label="Password" type="password" autoComplete="new-password" minLength={8} required aria-describedby="password-hint" />
+      <Field id="register-password" name="password" label="Contraseña" type="password" autoComplete="new-password" minLength={8} required aria-describedby="password-hint" />
       <p id="password-hint" className="-mt-3 text-xs text-muted-foreground">
-        At least 8 characters.
+        Mínimo 8 caracteres.
       </p>
 
       <div
@@ -186,7 +186,7 @@ const result = await apiRequest<AuthResponse>('/api/v1/auth/register', {
           className="mt-0.5 size-5"
         />
         <Label htmlFor="accept-policy" className="block text-sm leading-relaxed font-normal">
-          I accept the{' '}
+          Acepto la{' '}
           <button
             type="button"
             onClick={(event) => {
@@ -195,28 +195,28 @@ const result = await apiRequest<AuthResponse>('/api/v1/auth/register', {
             }}
             className="font-medium text-primary underline underline-offset-4 hover:no-underline"
           >
-            Data Processing Policy
+            Política de Tratamiento de Datos
           </button>
           <span className="text-destructive"> *</span>
         </Label>
       </div>
       {showError && !accepted ? (
         <p id="policy-error" role="alert" className="-mt-3 text-sm text-destructive">
-          Please accept the Data Processing Policy to create your account.
+          Por favor acepta la Política de Tratamiento de Datos para crear tu cuenta.
         </p>
       ) : null}
       {requestError ? <p role="alert" className="text-sm text-destructive">{requestError}</p> : null}
 
       <Button type="submit" disabled={!accepted || submitting} className="h-12 rounded-xl text-base">
-        {submitting ? 'Creating account…' : 'Create account'}
+        {submitting ? 'Creando cuenta…' : 'Crear cuenta'}
       </Button>
       {!accepted ? (
-        <p className="-mt-3 text-center text-xs text-muted-foreground">You must accept the policy to register.</p>
+        <p className="-mt-3 text-center text-xs text-muted-foreground">Debes aceptar la política para registrarte.</p>
       ) : null}
       <p className="text-center text-sm text-muted-foreground">
-        Already have an account?{' '}
+        ¿Ya tienes cuenta?{' '}
         <button type="button" onClick={onLogin} className="font-medium text-primary underline underline-offset-4">
-          Log in
+          Iniciar sesión
         </button>
       </p>
 

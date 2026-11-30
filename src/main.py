@@ -23,7 +23,7 @@ def create_app() -> FastAPI:
     async def database_unavailable_handler(_request, _error: SQLAlchemyError) -> JSONResponse:
         return JSONResponse(
             status_code=503,
-            content={"detail": "Database connection failed; check DATABASE_URL and database availability."},
+            content={"detail": "Conexión a la base de datos fallida; verifica DATABASE_URL y disponibilidad de la base de datos."},
         )
 
     origins = get_settings().cors_origin_list
@@ -49,7 +49,7 @@ def create_app() -> FastAPI:
         try:
             check_database_connection()
         except (DatabaseConfigurationError, SQLAlchemyError) as error:
-            raise HTTPException(status_code=503, detail="Database is not ready") from error
+            raise HTTPException(status_code=503, detail="La base de datos no está lista") from error
         return {"status": "ready"}
 
     return app

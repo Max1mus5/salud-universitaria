@@ -22,9 +22,9 @@ async def message(
             response=await generate_reply(request.message.strip(), request.history)
         )
     except GeminiConfigurationError as error:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Chatbot is not configured") from error
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Chatbot no configurado") from error
     except GeminiServiceError as error:
-        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Chatbot is temporarily unavailable") from error
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Chatbot temporalmente no disponible") from error
 
 
 @router.get("/urgent-help", response_model=UrgentHelpResponse)
@@ -34,4 +34,4 @@ def urgent_help(
     try:
         return get_urgent_help()
     except GeminiConfigurationError as error:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Urgent help contacts are not configured") from error
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Contactos de ayuda urgente no configurados") from error

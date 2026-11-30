@@ -22,11 +22,11 @@ export type MoodEntry = {
 }
 
 export const MOODS = [
-  { value: 1, emoji: '😢', label: 'Very low' },
-  { value: 2, emoji: '🙁', label: 'Low' },
-  { value: 3, emoji: '😐', label: 'Okay' },
-  { value: 4, emoji: '🙂', label: 'Good' },
-  { value: 5, emoji: '😄', label: 'Great' },
+  { value: 1, emoji: '😢', label: 'Muy bajo' },
+  { value: 2, emoji: '🙁', label: 'Bajo' },
+  { value: 3, emoji: '😐', label: 'Regular' },
+  { value: 4, emoji: '🙂', label: 'Bien' },
+  { value: 5, emoji: '😄', label: 'Genial' },
 ] as const
 
 export function getMood(value: number) {
@@ -48,7 +48,7 @@ export function addDays(date: Date, days: number) {
 
 export function formatDay(key: string, options?: Intl.DateTimeFormatOptions) {
   return new Date(`${key}T00:00:00`).toLocaleDateString(
-    'en-US',
+    'es-CO',
     options ?? { weekday: 'short', month: 'short', day: 'numeric' },
   )
 }
@@ -56,45 +56,45 @@ export function formatDay(key: string, options?: Intl.DateTimeFormatOptions) {
 export const FAQS = [
   {
     id: 'journal',
-    question: 'Help me reflect on how I am feeling today.',
+    question: 'Ayúdame a reflexionar sobre cómo me siento hoy.',
   },
   {
     id: 'pai',
-    question: 'Help me organize what I want to discuss with psychology or PAI.',
+    question: 'Ayúdame a organizar lo que quiero comentar en psicología o PAI.',
   },
   {
     id: 'privacy',
-    question: 'What should I avoid sharing in this chat?',
+    question: '¿Qué debo evitar compartir en este chat?',
   },
   {
     id: 'services',
-    question: 'How can I find official university wellbeing support?',
+    question: '¿Cómo encuentro apoyo oficial de bienestar universitario?',
   },
   {
     id: 'stress',
-    question: 'I feel stressed about exams. Can you help me think it through?',
+    question: 'Me siento estresado por los exámenes. ¿Me ayudas a pensarlo?',
   },
 ] as const
 
 export const POLICY_SECTIONS = [
   {
-    title: 'Draft status',
-    body: 'This is a technical draft and has not been approved by the university or reviewed as legal advice. Institutional approval is required before production use.',
+    title: 'Estado del borrador',
+    body: 'Este es un borrador técnico y no ha sido aprobado por la universidad ni revisado como asesoría legal. Se requiere aprobación institucional antes del uso en producción.',
   },
   {
-    title: 'Chatbot messages',
-    body: 'When you use the AI chatbot, the message and up to four recent conversation turns are sent to Google Gemini to generate a response. Do not include your name, student ID, contact details, diagnosis, or other sensitive information.',
+    title: 'Mensajes del chatbot',
+    body: 'Cuando usas el chatbot con IA, el mensaje y hasta cuatro turnos recientes de la conversación se envían a Google Gemini para generar una respuesta. No incluyas tu nombre, ID de estudiante, datos de contacto, diagnóstico ni otra información sensible.',
   },
   {
-    title: 'Processing and storage',
-    body: 'ZU does not store chatbot messages in its database. Google processes the request; its retention and data-use terms have not yet been reviewed or approved for this project.',
+    title: 'Procesamiento y almacenamiento',
+    body: 'ZU no guarda los mensajes del chatbot en su base de datos. Google procesa la solicitud; sus términos de retención y uso de datos no han sido revisados ni aprobados para este proyecto.',
   },
   {
-    title: 'Other account data',
-    body: 'The backend stores account and consent records. Appointment and mood data features are still in development. Their retention periods and access procedures are not yet finalized.',
+    title: 'Otros datos de la cuenta',
+    body: 'El backend almacena registros de cuenta y consentimiento. Las funciones de citas y registro de ánimo siguen en desarrollo. Sus periodos de retención y procedimientos de acceso aún no están finalizados.',
   },
   {
-    title: 'Institutional channels',
-    body: 'University identity verification and official urgent-help contact details are not integrated yet. Confirmed contact and data-rights channels must be provided by the university.',
+    title: 'Canales institucionales',
+    body: 'La verificación de identidad universitaria y los contactos oficiales de ayuda urgente no están integrados aún. Los canales confirmados de contacto y derechos de datos deben ser provistos por la universidad.',
   },
 ] as const

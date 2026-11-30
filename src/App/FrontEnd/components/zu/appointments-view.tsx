@@ -29,7 +29,7 @@ import { useZu } from './zu-provider'
 type Pending = { type: 'book' | 'cancel'; slot: Slot } | null
 
 function describe(slot: Slot) {
-  return `${formatDay(slot.date, { weekday: 'long', month: 'long', day: 'numeric' })} at ${slot.time} with ${slot.counselor}`
+  return `${formatDay(slot.date, { weekday: 'long', month: 'long', day: 'numeric' })} a las ${slot.time} con ${slot.counselor}`
 }
 
 export function AppointmentsView() {
@@ -59,14 +59,14 @@ export function AppointmentsView() {
     try {
       if (pending.type === 'book') {
         await bookSlot(pending.slot.id)
-        setStatus(`Booked: ${describe(pending.slot)}.`)
+        setStatus(`Reservado: ${describe(pending.slot)}.`)
       } else {
         await cancelBooking(pending.slot.id)
-        setStatus('Your appointment was cancelled.')
+        setStatus('Tu cita fue cancelada.')
       }
       setPending(null)
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Unable to update appointment.')
+      setError(requestError instanceof Error ? requestError.message : 'No se pudo actualizar la cita.')
     } finally {
       setSaving(false)
     }
@@ -79,11 +79,11 @@ export function AppointmentsView() {
     setSaving(true)
     try {
       await moveBooking(modifying.id, target.id)
-      setStatus(`Moved to ${describe(target)}.`)
+      setStatus(`Cambiado a ${describe(target)}.`)
       setModifying(null)
       setNewSlotId(null)
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Unable to reschedule appointment.')
+      setError(requestError instanceof Error ? requestError.message : 'No se pudo reprogramar la cita.')
     } finally {
       setSaving(false)
     }
@@ -91,7 +91,7 @@ export function AppointmentsView() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Appointments" description="Book a confidential session with a ZU counselor." />
+      <PageHeader title="Citas" description="Reserva una sesión confidencial con un consejero de ZU." />
 
       <p role="status" aria-live="polite" className={cn('rounded-2xl bg-secondary px-4 py-3 text-sm text-secondary-foreground', !status && 'sr-only')}>
         {status}
@@ -100,11 +100,11 @@ export function AppointmentsView() {
 
       <section aria-labelledby="my-appointments" className="flex flex-col gap-3">
         <h2 id="my-appointments" className="text-lg font-semibold">
-          My appointments
+          Mis citas
         </h2>
         {mine.length === 0 ? (
           <div className="rounded-3xl border border-dashed bg-card p-6 text-center text-muted-foreground">
-            You have no upcoming appointments.
+            No tienes citas próximas.
           </div>
         ) : (
           <ul className="flex flex-col gap-3">
@@ -117,7 +117,7 @@ export function AppointmentsView() {
                   <div className="flex flex-col gap-1">
                     <p className="font-medium">{formatDay(slot.date, { weekday: 'long', month: 'short', day: 'numeric' })}</p>
                     <p className="text-sm text-muted-foreground">
-                      {slot.time} · {slot.counselor} · {slot.mode}
+                      {slot.time} · {slot.counselor} · {slot.mode === 'Online' ? 'En línea' : 'Presencial'}
                     </p>
                   </div>
                 </div>
@@ -130,14 +130,14 @@ export function AppointmentsView() {
                       setNewSlotId(null)
                     }}
                   >
-                    Modify
+                    Modificar
                   </Button>
                   <Button
                     variant="outline"
                     className="h-11 rounded-xl px-5 text-destructive hover:bg-destructive/5 hover:text-destructive"
                     onClick={() => setPending({ type: 'cancel', slot })}
                   >
-                    Cancel
+                    Cancelar
                   </Button>
                 </div>
               </li>
@@ -148,7 +148,7 @@ export function AppointmentsView() {
 
       <section aria-labelledby="available-slots" className="flex flex-col gap-4">
         <h2 id="available-slots" className="text-lg font-semibold">
-          Available time slots
+          Horarios disponibles
         </h2>
         {byDate.map(([date, daySlots]) => (
           <div key={date} className="flex flex-col gap-2">
@@ -165,21 +165,21 @@ export function AppointmentsView() {
       <AlertDialog open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{pending?.type === 'cancel' ? 'Cancel this appointment?' : 'Book this appointment?'}</AlertDialogTitle>
+            <AlertDialogTitle>{pending?.type === 'cancel' ? '¿Cancelar esta cita?' : '¿Reservar esta cita?'}</AlertDialogTitle>
             <AlertDialogDescription>
               {pending ? describe(pending.slot) : ''}
-              {pending?.type === 'cancel' ? '. The slot will become available to other students.' : '.'}
+              {pending?.type === 'cancel' ? '. El horario quedará disponible para otros estudiantes.' : '.'}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="h-11">{pending?.type === 'cancel' ? 'Keep it' : 'Go back'}</AlertDialogCancel>
+            <AlertDialogCancel className="h-11">{pending?.type === 'cancel' ? 'Mantenerla' : 'Volver'}</AlertDialogCancel>
             <AlertDialogAction
               disabled={saving}
               className="h-11"
               variant={pending?.type === 'cancel' ? 'destructive' : 'default'}
               onClick={confirmPending}
             >
-              {saving ? 'Saving…' : pending?.type === 'cancel' ? 'Yes, cancel' : 'Confirm booking'}
+              {saving ? 'Guardando…' : pending?.type === 'cancel' ? 'Sí, cancelar' : 'Confirmar reserva'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -188,10 +188,10 @@ export function AppointmentsView() {
       <Dialog open={modifying !== null} onOpenChange={(open) => !open && setModifying(null)}>
         <DialogContent className="max-h-[85dvh] gap-0 overflow-hidden p-0 sm:max-w-lg">
           <DialogHeader className="border-b p-6">
-            <DialogTitle className="text-xl">Modify appointment</DialogTitle>
-            <DialogDescription>{modifying ? `Currently: ${describe(modifying)}. Choose a new time.` : ''}</DialogDescription>
+            <DialogTitle className="text-xl">Modificar cita</DialogTitle>
+            <DialogDescription>{modifying ? `Actualmente: ${describe(modifying)}. Elige un nuevo horario.` : ''}</DialogDescription>
           </DialogHeader>
-          <div role="radiogroup" aria-label="New time slot" className="flex flex-col gap-2 overflow-y-auto p-4">
+          <div role="radiogroup" aria-label="Nuevo horario" className="flex flex-col gap-2 overflow-y-auto p-4">
             {slots
               .filter((slot) => !isTaken(slot))
               .map((slot) => {
@@ -218,10 +218,10 @@ export function AppointmentsView() {
           </div>
           <DialogFooter className="m-0 border-t p-4">
             <Button variant="outline" className="h-11" onClick={() => setModifying(null)}>
-              Keep current time
+              Mantener horario actual
             </Button>
             <Button className="h-11" disabled={!newSlotId || saving} onClick={confirmModify}>
-              {saving ? 'Saving…' : 'Confirm change'}
+              {saving ? 'Guardando…' : 'Confirmar cambio'}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -231,6 +231,7 @@ export function AppointmentsView() {
 }
 
 function SlotCard({ slot, taken, mine, onBook }: { slot: Slot; taken: boolean; mine: boolean; onBook: () => void }) {
+  const modeLabel = slot.mode === 'Online' ? 'En línea' : 'Presencial'
   const ModeIcon = slot.mode === 'Online' ? Video : MapPin
   return (
     <li
@@ -246,16 +247,16 @@ function SlotCard({ slot, taken, mine, onBook }: { slot: Slot; taken: boolean; m
         </p>
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <ModeIcon className="size-3.5" aria-hidden="true" />
-          {slot.counselor} · {slot.mode}
+          {slot.counselor} · {modeLabel}
         </p>
       </div>
       {taken ? (
         <Button disabled variant="secondary" className="h-11 rounded-xl px-4">
-          {mine ? 'Your booking' : 'Booked'}
+          {mine ? 'Tu reserva' : 'Reservado'}
         </Button>
       ) : (
-        <Button className="h-11 rounded-xl px-5" onClick={onBook} aria-label={`Book ${slot.time} with ${slot.counselor}`}>
-          Book
+        <Button className="h-11 rounded-xl px-5" onClick={onBook} aria-label={`Reservar ${slot.time} con ${slot.counselor}`}>
+          Reservar
         </Button>
       )}
     </li>

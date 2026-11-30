@@ -29,14 +29,14 @@ def get_current_principal(
 ) -> AuthenticatedPrincipal:
     token = credentials.credentials if credentials is not None else request.cookies.get("zu_session")
     if token is None:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication required")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Autenticación requerida")
 
     try:
         claims = decode_access_token(token)
     except AuthenticationConfigurationError as error:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Authentication is not configured") from error
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Autenticación no configurada") from error
     except InvalidAccessTokenError as error:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired access token") from error
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token de acceso inválido o expirado") from error
 
     session = db.get(UserSession, claims.session_id)
     now = datetime.now(timezone.utc)
@@ -46,11 +46,11 @@ def get_current_principal(
         or session.revoked_at is not None
         or session.expires_at <= now
     ):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired access token")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token de acceso inválido o expirado")
 
     user = db.get(User, claims.user_id)
     if user is None:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired access token")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token de acceso inválido o expirado")
     return AuthenticatedPrincipal(user=user, session=session)
 
 
@@ -58,7 +58,7 @@ def require_student(
     principal: AuthenticatedPrincipal = Depends(get_current_principal),
 ) -> AuthenticatedPrincipal:
     if principal.user.role != "student":
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Student access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Se requiere acceso de estudiante")
     return principal
 
 
@@ -66,5 +66,5 @@ def require_coordinator(
     principal: AuthenticatedPrincipal = Depends(get_current_principal),
 ) -> AuthenticatedPrincipal:
     if principal.user.role != "coordinator":
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Coordinator access required")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Se requiere acceso de coordinador")
     return principal

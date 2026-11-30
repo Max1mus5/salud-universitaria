@@ -24,14 +24,14 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}, access
     })
   } catch (error) {
     if (error instanceof TypeError) {
-      throw new ApiError(`Cannot reach the ZU API at ${new URL(API_BASE_URL).host}. Check that the backend is running.`, 0)
+      throw new ApiError(`No se puede contactar la API de ZU en ${new URL(API_BASE_URL).host}. Verifica que el backend esté corriendo.`, 0)
     }
     throw error
   }
 
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as { detail?: string } | null
-    throw new ApiError(body?.detail ?? 'The request could not be completed.', response.status)
+    throw new ApiError(body?.detail ?? 'La solicitud no se pudo completar.', response.status)
   }
 
   if (response.status === 204) return undefined as T
@@ -45,7 +45,7 @@ export async function downloadApiFile(path: string, filename: string, accessToke
   const response = await fetch(`${API_BASE_URL}${path}`, { credentials: 'include', headers })
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as { detail?: string } | null
-    throw new ApiError(body?.detail ?? 'The report could not be downloaded.', response.status)
+    throw new ApiError(body?.detail ?? 'No se pudo descargar el reporte.', response.status)
   }
 
   const url = URL.createObjectURL(await response.blob())

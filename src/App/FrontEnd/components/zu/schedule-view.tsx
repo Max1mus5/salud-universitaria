@@ -49,7 +49,7 @@ export function ScheduleView() {
         setProfessionalId(loadedProfessionals[0]?.id ?? '')
       })
       .catch((requestError) => {
-        if (active) setError(requestError instanceof Error ? requestError.message : 'Unable to load schedule.')
+        if (active) setError(requestError instanceof Error ? requestError.message : 'No se pudo cargar el horario.')
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -73,9 +73,9 @@ export function ScheduleView() {
       setProfessionals((current) => [...current, created])
       setProfessionalId(created.id)
       setName('')
-      setStatus('Professional added.')
+      setStatus('Profesional agregado.')
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Unable to add professional.')
+      setError(requestError instanceof Error ? requestError.message : 'No se pudo agregar el profesional.')
     } finally {
       setSaving(false)
     }
@@ -99,9 +99,9 @@ export function ScheduleView() {
       }, accessToken ?? undefined)
       setSlots((current) => [...current, created].sort((a, b) => `${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`)))
       setStartsAt('')
-      setStatus('Availability added.')
+      setStatus('Disponibilidad agregada.')
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Unable to add availability.')
+      setError(requestError instanceof Error ? requestError.message : 'No se pudo agregar la disponibilidad.')
     } finally {
       setSaving(false)
     }
@@ -109,71 +109,71 @@ export function ScheduleView() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Schedule" description="Manage counseling professionals and availability." />
+      <PageHeader title="Horarios" description="Gestiona profesionales de consejería y disponibilidad." />
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
       {status ? <p role="status" className="rounded-2xl bg-secondary px-4 py-3 text-sm text-secondary-foreground">{status}</p> : null}
 
       <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5">
-        <h2 className="font-semibold">Professionals</h2>
+        <h2 className="font-semibold">Profesionales</h2>
         <form onSubmit={addProfessional} className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex flex-1 flex-col gap-2">
-            <Label htmlFor="professional-name">Display name</Label>
+            <Label htmlFor="professional-name">Nombre visible</Label>
             <Input id="professional-name" value={name} onChange={(event) => setName(event.target.value)} maxLength={160} required />
           </div>
           <Button type="submit" disabled={saving || !name.trim()} className="h-11 gap-2">
-            <UserRoundPlus className="size-4" aria-hidden="true" /> Add professional
+            <UserRoundPlus className="size-4" aria-hidden="true" /> Agregar profesional
           </Button>
         </form>
         {professionals.length ? (
           <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
             {professionals.map((professional) => <li key={professional.id}>{professional.display_name}</li>)}
           </ul>
-        ) : <p className="text-sm text-muted-foreground">No professionals configured.</p>}
+        ) : <p className="text-sm text-muted-foreground">No hay profesionales configurados.</p>}
       </section>
 
       <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5">
-        <h2 className="font-semibold">Add availability</h2>
+        <h2 className="font-semibold">Agregar disponibilidad</h2>
         <form onSubmit={addSlot} className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="slot-professional">Professional</Label>
+            <Label htmlFor="slot-professional">Profesional</Label>
             <select id="slot-professional" value={professionalId} onChange={(event) => setProfessionalId(event.target.value)} required disabled={!professionals.length} className="h-12 rounded-xl border bg-background px-3 text-base">
               {professionals.map((professional) => <option key={professional.id} value={professional.id}>{professional.display_name}</option>)}
             </select>
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="slot-start">Date and time (Colombia)</Label>
+            <Label htmlFor="slot-start">Fecha y hora (Colombia)</Label>
             <Input id="slot-start" type="datetime-local" value={startsAt} min={`${today}T00:00`} onChange={(event) => setStartsAt(event.target.value)} required />
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="slot-mode">Session mode</Label>
+            <Label htmlFor="slot-mode">Modalidad de sesión</Label>
             <select id="slot-mode" value={mode} onChange={(event) => setMode(event.target.value as typeof mode)} className="h-12 rounded-xl border bg-background px-3 text-base">
-              <option value="in_person">In person</option>
-              <option value="online">Online</option>
+              <option value="in_person">Presencial</option>
+              <option value="online">En línea</option>
             </select>
           </div>
           <div className="flex items-end">
             <Button type="submit" disabled={saving || !professionalId} className="h-12 gap-2">
-              <CalendarPlus className="size-4" aria-hidden="true" /> Add time slot
+              <CalendarPlus className="size-4" aria-hidden="true" /> Agregar horario
             </Button>
           </div>
         </form>
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-semibold">Upcoming availability</h2>
-        {loading ? <p role="status" className="text-sm text-muted-foreground">Loading schedule…</p> : slots.length ? (
+        <h2 className="font-semibold">Próxima disponibilidad</h2>
+        {loading ? <p role="status" className="text-sm text-muted-foreground">Cargando horario…</p> : slots.length ? (
           <ul className="flex flex-col gap-2">
             {slots.map((slot) => (
               <li key={slot.id} className="flex items-center justify-between gap-4 rounded-xl border bg-card px-4 py-3">
                 <span className="flex flex-col gap-1">
                   <span className="font-medium">{formatDay(slot.date, { weekday: 'long', month: 'short', day: 'numeric' })} · {slot.time.slice(0, 5)}</span>
-                  <span className="text-sm text-muted-foreground">{slot.counselor} · {slot.mode}</span>
+                  <span className="text-sm text-muted-foreground">{slot.counselor} · {slot.mode === 'In person' ? 'Presencial' : 'En línea'}</span>
                 </span>
-                <span className="text-sm text-muted-foreground">{slot.taken_by_others ? 'Booked' : 'Available'}</span>
+                <span className="text-sm text-muted-foreground">{slot.taken_by_others ? 'Reservado' : 'Disponible'}</span>
               </li>
             ))}
           </ul>
-        ) : <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">No upcoming availability configured.</p>}
+        ) : <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">No hay disponibilidad configurada próximamente.</p>}
       </section>
     </div>
   )

@@ -66,45 +66,45 @@ def build_mood_report(db: Session, from_date: date, to_date: date, is_coordinato
 def render_csv(report: MoodReportResponse) -> str:
     buffer = StringIO(newline="")
     writer = csv.writer(buffer)
-    writer.writerow(["date", "entries", "average_mood"])
+    writer.writerow(["Fecha", "Entradas", "Ánimo promedio"])
     for day in report.daily:
         writer.writerow([day.date.isoformat(), day.entries, f"{day.average:.2f}"])
     writer.writerow([])
-    writer.writerow(["range_from", report.from_date.isoformat()])
-    writer.writerow(["range_to", report.to_date.isoformat()])
+    writer.writerow(["rango_desde", report.from_date.isoformat()])
+    writer.writerow(["rango_hasta", report.to_date.isoformat()])
     if report.enough_data:
-        writer.writerow(["total_entries", report.total_entries])
-        writer.writerow(["overall_average", f"{report.overall_average:.2f}"])
+        writer.writerow(["total_entradas", report.total_entries])
+        writer.writerow(["promedio_general", f"{report.overall_average:.2f}"])
     else:
-        writer.writerow(["result", "insufficient group size"])
+        writer.writerow(["resultado", "tamaño de grupo insuficiente"])
     return buffer.getvalue()
 
 
 def render_pdf(report: MoodReportResponse) -> bytes:
     buffer = BytesIO()
-    document = SimpleDocTemplate(buffer, pagesize=letter, title="ZU Anonymous Mood Report")
+    document = SimpleDocTemplate(buffer, pagesize=letter, title="ZU Informe Anónimo de Ánimo")
     styles = getSampleStyleSheet()
     elements = [
-        Paragraph("ZU Anonymous Mood Report", styles["Title"]),
+        Paragraph("ZU Informe Anónimo de Ánimo", styles["Title"]),
         Paragraph(
-            f"Date range: {report.from_date.isoformat()} to {report.to_date.isoformat()}",
+            f"Rango de fechas: {report.from_date.isoformat()} a {report.to_date.isoformat()}",
             styles["Normal"],
         ),
         Spacer(1, 16),
     ]
     if not report.enough_data:
-        elements.append(Paragraph("Insufficient group size to protect anonymity.", styles["BodyText"]))
+        elements.append(Paragraph("Tamaño de grupo insuficiente para proteger el anonimato.", styles["BodyText"]))
     else:
         elements.extend(
             [
                 Paragraph(
-                    f"Total records: {report.total_entries} · Overall average: {report.overall_average:.2f} / 5",
+                    f"Total de registros: {report.total_entries} · Promedio general: {report.overall_average:.2f} / 5",
                     styles["BodyText"],
                 ),
                 Spacer(1, 12),
             ]
         )
-        rows = [["Date", "Entries", "Average mood"]]
+        rows = [["Fecha", "Entradas", "Ánimo promedio"]]
         rows.extend([[item.date.isoformat(), str(item.entries), f"{item.average:.2f}"] for item in report.daily])
         table = Table(rows, repeatRows=1)
         table.setStyle(

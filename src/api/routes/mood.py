@@ -28,7 +28,7 @@ def create_today_mood(
         record = create_mood_record(db, principal.user.id, request)
     except IntegrityError as error:
         db.rollback()
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Mood already recorded today") from error
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Ánimo ya registrado hoy") from error
     return MoodRecordResponse.model_validate(record)
 
 
@@ -40,7 +40,7 @@ def mood_history(
     db: Session = Depends(get_db),
 ) -> list[MoodRecordResponse]:
     if from_date is not None and to_date is not None and from_date > to_date:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="from_date must not exceed to_date")
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="from_date no puede ser posterior a to_date")
     records = get_mood_history(db, principal.user.id, from_date, to_date)
     return [MoodRecordResponse.model_validate(record) for record in records]
 
@@ -63,6 +63,6 @@ def student_mood_history(
     db: Session = Depends(get_db),
 ) -> list[MoodRecordResponse]:
     if from_date is not None and to_date is not None and from_date > to_date:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="from_date must not exceed to_date")
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="from_date no puede ser posterior a to_date")
     records = get_student_mood_history(db, student_id, from_date, to_date)
     return [MoodRecordResponse.model_validate(record) for record in records]

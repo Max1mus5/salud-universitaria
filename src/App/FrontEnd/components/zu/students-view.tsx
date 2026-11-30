@@ -39,7 +39,7 @@ export function StudentsView() {
         if (active) setStudents(data)
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : 'Unable to load students')
+        if (active) setError(err instanceof Error ? err.message : 'No se pudieron cargar los estudiantes')
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -68,10 +68,10 @@ export function StudentsView() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Students" description="All registered students. Click to view individual mood reports." />
+      <PageHeader title="Estudiantes" description="Todos los estudiantes registrados. Haz clic para ver sus reportes de ánimo individuales." />
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
       {loading ? (
-        <p role="status" className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">Loading students…</p>
+        <p role="status" className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">Cargando estudiantes…</p>
       ) : students.length ? (
         <ul className="flex flex-col gap-2">
           {students.map((student) => (
@@ -101,7 +101,7 @@ export function StudentsView() {
               </button>
               {expandedStudent === student.id && (
                 <div className="border-t bg-muted/30 p-4">
-                  <p className="text-sm font-medium mb-3">Mood History</p>
+                  <p className="text-sm font-medium mb-3">Historial de ánimo</p>
                   {studentMoods[student.id]?.length ? (
                     <ul className="flex flex-col gap-2">
                       {studentMoods[student.id]!.map((mood, idx) => {
@@ -120,7 +120,7 @@ export function StudentsView() {
                       })}
                     </ul>
                   ) : (
-                    <p className="text-sm text-muted-foreground">No mood entries recorded yet.</p>
+                    <p className="text-sm text-muted-foreground">No hay registros de ánimo aún.</p>
                   )}
                 </div>
               )}
@@ -128,7 +128,7 @@ export function StudentsView() {
           ))}
         </ul>
       ) : (
-        <p className="rounded-2xl border border-dashed p-6 text-center text-muted-foreground">No students registered yet.</p>
+        <p className="rounded-2xl border border-dashed p-6 text-center text-muted-foreground">No hay estudiantes registrados aún.</p>
       )}
     </div>
   )
@@ -148,7 +148,7 @@ export function AllAppointmentsView() {
         if (active) setAppointments(data)
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : 'Unable to load appointments')
+        if (active) setError(err instanceof Error ? err.message : 'No se pudieron cargar las citas')
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -156,14 +156,14 @@ export function AllAppointmentsView() {
     return () => { active = false }
   }, [accessToken])
 
-  const formatDate = (dateStr: string) => new Date(dateStr + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+  const formatDate = (dateStr: string) => new Date(dateStr + 'T00:00:00').toLocaleDateString('es-CO', { weekday: 'short', month: 'short', day: 'numeric' })
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="All Appointments" description="Overview of all booked and cancelled appointments." />
+      <PageHeader title="Todas las citas" description="Vista general de todas las citas reservadas y canceladas." />
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
       {loading ? (
-        <p role="status" className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">Loading appointments…</p>
+        <p role="status" className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">Cargando citas…</p>
       ) : appointments.length ? (
         <ul className="flex flex-col gap-3">
           {appointments.map((apt) => (
@@ -183,13 +183,13 @@ export function AllAppointmentsView() {
                 'rounded-full px-3 py-1 text-xs font-medium',
                 apt.status === 'booked' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700'
               )}>
-                {apt.status}
+                {apt.status === 'booked' ? 'Reservada' : 'Cancelada'}
               </span>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="rounded-2xl border border-dashed p-6 text-center text-muted-foreground">No appointments booked yet.</p>
+        <p className="rounded-2xl border border-dashed p-6 text-center text-muted-foreground">No hay citas reservadas aún.</p>
       )}
     </div>
   )
