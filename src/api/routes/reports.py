@@ -29,7 +29,7 @@ def _report(
     db: Session,
 ) -> MoodReportResponse:
     _validate_range(from_date, to_date)
-    return build_mood_report(db, from_date, to_date)
+    return build_mood_report(db, from_date, to_date, is_coordinator=True)
 
 
 @router.get("/mood", response_model=MoodReportResponse)

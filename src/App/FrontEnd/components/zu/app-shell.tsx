@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { BarChart3, CalendarDays, CalendarPlus, LogOut, MessageCircle, Smile, type LucideIcon } from 'lucide-react'
+import { BarChart3, CalendarDays, CalendarPlus, LogOut, MessageCircle, Smile, Users, Stethoscope, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { Role } from '@/lib/zu-data'
 import { cn } from '@/lib/utils'
@@ -10,6 +10,8 @@ import { ChatView } from './chat-view'
 import { MoodView } from './mood-view'
 import { ReportsView } from './reports-view'
 import { ScheduleView } from './schedule-view'
+import { StudentsView } from './students-view'
+import { AllAppointmentsView } from './students-view'
 import { ZuLogo } from './zu-logo'
 import { useZu } from './zu-provider'
 
@@ -25,6 +27,8 @@ const TABS_BY_ROLE: Record<Role, Tab[]> = {
   coordinator: [
     { id: 'schedule', label: 'Schedule', icon: CalendarPlus },
     { id: 'reports', label: 'Reports', icon: BarChart3 },
+    { id: 'students', label: 'Students', icon: Users },
+    { id: 'allAppointments', label: 'All Appointments', icon: Stethoscope },
   ],
 }
 
@@ -73,6 +77,8 @@ export function AppShell({ role }: { role: Role }) {
           {current === 'mood' && <MoodView />}
           {current === 'reports' && role === 'coordinator' && <ReportsView />}
           {current === 'schedule' && role === 'coordinator' && <ScheduleView />}
+          {current === 'students' && role === 'coordinator' && <StudentsView />}
+          {current === 'allAppointments' && role === 'coordinator' && <AllAppointmentsView />}
         </main>
       </div>
 

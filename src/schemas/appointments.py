@@ -61,6 +61,24 @@ class AppointmentResponse(BaseModel):
     created_at: datetime
 
 
+class StudentSummary(BaseModel):
+    id: UUID
+    full_name: str
+    email: str
+
+
+class AppointmentWithStudent(BaseModel):
+    id: UUID
+    slot_id: UUID
+    date: date
+    time: time
+    counselor: str
+    mode: Literal["In person", "Online"]
+    status: Literal["booked", "cancelled"]
+    created_at: datetime
+    student: StudentSummary
+
+
 class AppointmentOverviewResponse(BaseModel):
     slots: list[AppointmentSlotResponse]
     appointments: list[AppointmentResponse]

@@ -15,7 +15,7 @@ from src.schemas.reports import DailyMoodStat, MoodReportResponse
 MINIMUM_GROUP_SIZE = 5
 
 
-def build_mood_report(db: Session, from_date: date, to_date: date) -> MoodReportResponse:
+def build_mood_report(db: Session, from_date: date, to_date: date, is_coordinator: bool = False) -> MoodReportResponse:
     total_entries, overall_average = db.execute(
         select(func.count(MoodRecord.id), func.avg(MoodRecord.score)).where(
             MoodRecord.recorded_on >= from_date,
@@ -23,7 +23,9 @@ def build_mood_report(db: Session, from_date: date, to_date: date) -> MoodReport
         )
     ).one()
     total_entries = int(total_entries or 0)
-    if total_entries < MINIMUM_GROUP_SIZE:
+    # Coordinators can see data regardless of group size for monitoring
+    enough_data = total_entries >= MINIMUM_GROUP_SIZE or is_coordinator
+    if not enough_data:
         return MoodReportResponse(
             from_date=from_date,
             to_date=to_date,
@@ -49,7 +51,7 @@ def build_mood_report(db: Session, from_date: date, to_date: date) -> MoodReport
     daily = [
         DailyMoodStat(date=recorded_on, entries=int(count), average=float(average))
         for recorded_on, count, average in daily_rows
-        if count >= MINIMUM_GROUP_SIZE
+        if is_coordinator or count >= MINIMUM_GROUP_SIZE
     ]
     return MoodReportResponse(
         from_date=from_date,

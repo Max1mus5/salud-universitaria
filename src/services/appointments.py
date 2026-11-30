@@ -6,13 +6,15 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from src.db.models import Appointment, AppointmentSlot, AuditLog, Professional
+from src.db.models import Appointment, AppointmentSlot, AuditLog, Professional, User
 from src.schemas.appointments import (
     AppointmentResponse,
     AppointmentSlotCreateRequest,
     AppointmentSlotResponse,
+    AppointmentWithStudent,
     ProfessionalCreateRequest,
     ProfessionalResponse,
+    StudentSummary,
 )
 
 _PROJECT_TIMEZONE = ZoneInfo("America/Bogota")
@@ -135,6 +137,37 @@ def get_slots(
             taken_by_others=slot.id in active_slot_ids,
         )
         for slot, display_name in rows
+    ]
+
+
+def get_all_students(db: Session) -> list[StudentSummary]:
+    students = db.scalars(
+        select(User).where(User.role == "student").order_by(User.full_name)
+    ).all()
+    return [StudentSummary.model_validate(student) for student in students]
+
+
+def get_all_appointments(db: Session) -> list[AppointmentWithStudent]:
+    rows = db.execute(
+        select(Appointment, AppointmentSlot, Professional.display_name, User)
+        .join(AppointmentSlot, AppointmentSlot.id == Appointment.slot_id)
+        .join(Professional, Professional.id == AppointmentSlot.professional_id)
+        .join(User, User.id == Appointment.student_id)
+        .order_by(AppointmentSlot.starts_at)
+    ).all()
+    return [
+        AppointmentWithStudent(
+            id=appointment.id,
+            slot_id=slot.id,
+            date=slot.starts_at.astimezone(_PROJECT_TIMEZONE).date(),
+            time=slot.starts_at.astimezone(_PROJECT_TIMEZONE).time().replace(tzinfo=None),
+            counselor=display_name,
+            mode="In person" if slot.mode == "in_person" else "Online",
+            status=appointment.status,
+            created_at=appointment.created_at,
+            student=StudentSummary.model_validate(student),
+        )
+        for appointment, slot, display_name, student in rows
     ]
 
 

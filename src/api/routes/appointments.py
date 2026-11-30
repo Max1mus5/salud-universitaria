@@ -9,11 +9,14 @@ from src.api.dependencies import AuthenticatedPrincipal, get_current_principal, 
 from src.db.database import get_db
 from src.schemas.appointments import (
     AppointmentBookingRequest,
+    AppointmentOverviewResponse,
     AppointmentSlotCreateRequest,
-    AppointmentResponse,
     AppointmentSlotResponse,
+    AppointmentWithStudent,
+    AppointmentResponse,
     ProfessionalCreateRequest,
     ProfessionalResponse,
+    StudentSummary,
 )
 from src.services.appointments import (
     AppointmentAlreadyCancelledError,
@@ -23,8 +26,10 @@ from src.services.appointments import (
     cancel_appointment,
     create_professional,
     create_slot,
-    get_professionals,
+    get_all_appointments,
+    get_all_students,
     get_my_appointments,
+    get_professionals,
     get_slots,
     reschedule_appointment,
 )
@@ -80,6 +85,23 @@ def available_slots(
     if from_date is not None and to_date is not None and from_date > to_date:
         raise HTTPException(status_code=422, detail="from_date must not exceed to_date")
     return get_slots(db, from_date, to_date)
+
+
+@router.get("/students", response_model=list[StudentSummary])
+def list_students(
+    _principal: AuthenticatedPrincipal = Depends(require_coordinator),
+    db: Session = Depends(get_db),
+) -> list[StudentSummary]:
+    from src.services.appointments import get_all_students
+    return get_all_students(db)
+
+
+@router.get("/all", response_model=list[AppointmentWithStudent])
+def list_all_appointments(
+    _principal: AuthenticatedPrincipal = Depends(require_coordinator),
+    db: Session = Depends(get_db),
+) -> list[AppointmentWithStudent]:
+    return get_all_appointments(db)
 
 
 @router.get("/mine", response_model=list[AppointmentResponse])
