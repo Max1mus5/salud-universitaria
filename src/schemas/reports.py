@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 
 class DailyMoodStat(BaseModel):
     date: date
-    entries: int = Field(ge=5)
+    entries: int = Field(ge=1)
     average: float = Field(ge=1, le=5)
 
 

@@ -1,13 +1,19 @@
 from datetime import date
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from src.api.dependencies import AuthenticatedPrincipal, require_student
+from src.api.dependencies import AuthenticatedPrincipal, require_coordinator, require_student
 from src.db.database import get_db
 from src.schemas.mood import MoodCreateRequest, MoodRecordResponse
-from src.services.mood import create_mood_record, get_mood_history, get_today_mood
+from src.services.mood import (
+    create_mood_record,
+    get_mood_history,
+    get_student_mood_history,
+    get_today_mood,
+)
 
 router = APIRouter(prefix="/api/v1/mood", tags=["mood"])
 
@@ -46,3 +52,17 @@ def today_mood(
 ) -> MoodRecordResponse | None:
     record = get_today_mood(db, principal.user.id)
     return MoodRecordResponse.model_validate(record) if record is not None else None
+
+
+@router.get("/student/{student_id}", response_model=list[MoodRecordResponse])
+def student_mood_history(
+    student_id: UUID,
+    from_date: date | None = Query(default=None),
+    to_date: date | None = Query(default=None),
+    _principal: AuthenticatedPrincipal = Depends(require_coordinator),
+    db: Session = Depends(get_db),
+) -> list[MoodRecordResponse]:
+    if from_date is not None and to_date is not None and from_date > to_date:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="from_date must not exceed to_date")
+    records = get_student_mood_history(db, student_id, from_date, to_date)
+    return [MoodRecordResponse.model_validate(record) for record in records]

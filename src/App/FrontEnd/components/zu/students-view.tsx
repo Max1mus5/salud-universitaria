@@ -1,13 +1,16 @@
 'use client'
 
-import { User, Stethoscope } from 'lucide-react'
+import { User, Stethoscope, ChevronDown, Smile } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { PageHeader } from './page-header'
 import { useZu } from './zu-provider'
 import { apiRequest } from '@/lib/zu-api'
+import { useEffect, useState } from 'react'
+import { getMood, formatDay } from '@/lib/zu-data'
 
 type Student = { id: string; full_name: string; email: string }
+type MoodRecord = { recorded_on: string; score: number; note: string | null }
 type Appointment = {
   id: string
   slot_id: string
@@ -23,6 +26,8 @@ type Appointment = {
 export function StudentsView() {
   const { accessToken } = useZu()
   const [students, setStudents] = useState<Student[]>([])
+  const [studentMoods, setStudentMoods] = useState<Record<string, MoodRecord[]>>({})
+  const [expandedStudent, setExpandedStudent] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -42,25 +47,83 @@ export function StudentsView() {
     return () => { active = false }
   }, [accessToken])
 
+  async function loadStudentMoods(studentId: string) {
+    if (studentMoods[studentId]) return
+    try {
+      const moods = await apiRequest<MoodRecord[]>(`/api/v1/mood/student/${studentId}`, {}, accessToken ?? undefined)
+      setStudentMoods((prev) => ({ ...prev, [studentId]: moods }))
+    } catch {
+      // Ignore errors, mood data is optional
+    }
+  }
+
+  function toggleStudent(studentId: string) {
+    if (expandedStudent === studentId) {
+      setExpandedStudent(null)
+    } else {
+      setExpandedStudent(studentId)
+      loadStudentMoods(studentId)
+    }
+  }
+
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Students" description="All registered students." />
+      <PageHeader title="Students" description="All registered students. Click to view individual mood reports." />
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
       {loading ? (
         <p role="status" className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">Loading students…</p>
       ) : students.length ? (
         <ul className="flex flex-col gap-2">
           {students.map((student) => (
-            <li key={student.id} className="flex items-center justify-between gap-4 rounded-2xl border bg-card p-4">
-              <div className="flex items-center gap-4">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
-                  <User className="size-5" aria-hidden="true" />
-                </span>
-                <div className="flex flex-col gap-1">
-                  <p className="font-medium">{student.full_name}</p>
-                  <p className="text-sm text-muted-foreground">{student.email}</p>
+            <li key={student.id} className="rounded-2xl border bg-card overflow-hidden">
+              <button
+                type="button"
+                onClick={() => toggleStudent(student.id)}
+                className="flex w-full items-center justify-between gap-4 p-4 text-left hover:bg-muted/50 transition-colors"
+                aria-expanded={expandedStudent === student.id}
+              >
+                <div className="flex items-center gap-4">
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
+                    <User className="size-5" aria-hidden="true" />
+                  </span>
+                  <div className="flex flex-col gap-1">
+                    <p className="font-medium">{student.full_name}</p>
+                    <p className="text-sm text-muted-foreground">{student.email}</p>
+                  </div>
                 </div>
-              </div>
+                <ChevronDown
+                  className={cn(
+                    'size-5 text-muted-foreground transition-transform',
+                    expandedStudent === student.id && 'rotate-180'
+                  )}
+                  aria-hidden="true"
+                />
+              </button>
+              {expandedStudent === student.id && (
+                <div className="border-t bg-muted/30 p-4">
+                  <p className="text-sm font-medium mb-3">Mood History</p>
+                  {studentMoods[student.id]?.length ? (
+                    <ul className="flex flex-col gap-2">
+                      {studentMoods[student.id]!.map((mood, idx) => {
+                        const moodInfo = getMood(mood.score)
+                        return (
+                          <li key={idx} className="flex items-center gap-3 rounded-xl bg-card p-3">
+                            <span className="text-2xl" role="img" aria-label={moodInfo.label}>
+                              {moodInfo.emoji}
+                            </span>
+                            <div className="flex flex-col gap-0.5">
+                              <p className="font-medium">{formatDay(mood.recorded_on)} · {moodInfo.label}</p>
+                              {mood.note ? <p className="text-sm text-muted-foreground text-pretty">{mood.note}</p> : null}
+                            </div>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">No mood entries recorded yet.</p>
+                  )}
+                </div>
+              )}
             </li>
           ))}
         </ul>
@@ -70,8 +133,6 @@ export function StudentsView() {
     </div>
   )
 }
-
-import { useEffect, useState } from 'react'
 
 export function AllAppointmentsView() {
   const { accessToken } = useZu()
