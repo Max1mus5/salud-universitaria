@@ -1,4 +1,4 @@
-const API_BASE_URL = (process.env.NEXT_PUBLIC_ZU_API_URL ?? 'http://127.0.0.1:8000').replace(/\/$/, '')
+const API_BASE_URL = (process.env.ZU_API_URLL ?? 'http://127.0.0.1:8000').replace(/\/$/, '')
 
 export class ApiError extends Error {
   constructor(

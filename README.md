@@ -85,7 +85,7 @@ corepack pnpm dev
 
 ### Conexión frontend/backend en despliegue
 
-- Frontend (Next.js): define `NEXT_PUBLIC_ZU_API_URL` con el origen público del API, por ejemplo `https://api.example.edu`. Es una variable pública y queda incorporada al build, así que vuelve a desplegar Next.js después de cambiarla. En desarrollo local usa `http://127.0.0.1:8000`.
+- Frontend (Next.js): define `ZU_API_URLL` con el origen público del API, por ejemplo `https://api.example.edu`. Es una variable pública y queda incorporada al build, así que vuelve a desplegar Next.js después de cambiarla. En desarrollo local usa `http://127.0.0.1:8000`.
 - Backend (FastAPI): define `CORS_ORIGINS` como una lista separada por comas de orígenes exactos del frontend, por ejemplo `https://zu.example.edu`. Incluye esquema y puerto si aplica, pero no rutas ni comodín `*`; las sesiones usan cookies con credenciales.
 - En producción sirve ambos sitios por HTTPS y configura `APP_ENV=production` para que la cookie de sesión sea `Secure`.
 - Los valores locales permitidos por defecto son `http://localhost:3000` y `http://127.0.0.1:3000`. Las plantillas son `.env.example` en la raíz y `src/App/FrontEnd/.env.example` para Next.js.
