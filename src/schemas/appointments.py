@@ -2,7 +2,7 @@ from datetime import date, datetime, time
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class AppointmentBookingRequest(BaseModel):
@@ -22,6 +22,8 @@ class ProfessionalCreateRequest(BaseModel):
 
 
 class ProfessionalResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     display_name: str
     active: bool
@@ -62,12 +64,16 @@ class AppointmentResponse(BaseModel):
 
 
 class StudentSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     full_name: str
     email: str
 
 
 class AppointmentWithStudent(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     slot_id: UUID
     date: date
